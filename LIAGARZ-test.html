@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LİAGARZ — Hücre Arenası</title>
+<style>
+.roombox{border:1px solid #ffffff22;border-radius:14px;padding:12px;margin:10px 0;background:#0b1425;text-align:left}.roombox h3{margin:0 0 8px;font-size:13px;color:#dce8ff}.roomactions{display:flex;gap:8px}.roomactions button{font-size:12px;padding:11px 8px}.roomactions .secondary{background:#263652;color:#e8f2ff}.roomstatus{font-size:11px;color:#9eb2d2;line-height:1.45;margin-top:8px;min-height:30px}.roomcode{font-size:21px;font-weight:900;letter-spacing:4px;color:#68e4ff;text-align:center;margin:8px 0}.menurow{display:flex;gap:9px;margin:8px 0 12px}.menurow select{flex:1;min-width:0;border:1px solid #ffffff24;border-radius:11px;background:#080f1f;color:#eef4ff;padding:12px;font-size:13px}.mode{border:1px solid #ffffff22;border-radius:12px;padding:11px;text-align:left;background:#0b1425;color:#dce8ff;font-size:12px;margin:6px 0}.mode strong{display:block;font-size:13px;margin-bottom:3px}.mode.active{border-color:#57dff5;background:#153044}.mode small{color:#90a5c5}.mode.disabled{opacity:.65}
+
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d1b;color:#eef4ff;font-family:Inter,system-ui,Arial}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#hud{position:fixed;inset:10px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
+.panel{background:#080808d9;border:1px solid #ffffff20;backdrop-filter:blur(8px);border-radius:5px;padding:9px 12px;box-shadow:0 5px 22px #0008}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:20px;color:#fff}.sub{font-size:11px;color:#b8b8b8;margin-top:2px}
+.stat{font-size:12px;color:#d0d0d0}.stat b{color:#fff;font-size:18px;display:block;margin-top:2px}
+#leader{position:fixed;right:12px;top:100px;width:176px;pointer-events:none;background:#080808b8;border-radius:4px}
+#battle{position:fixed;top:10px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;color:#48e51f;font-weight:900;text-shadow:0 2px 5px #000;white-space:nowrap;font-size:clamp(12px,2.4vw,22px)}
+#battle strong{display:block;color:#245bff;font-size:1.3em}#battle span{display:block;color:#ffe900;font-size:1.05em}
+#economy{position:fixed;left:12px;top:12px;pointer-events:none;color:#ffeb00;font-weight:900;font-size:clamp(12px,2vw,19px);text-shadow:0 2px 5px #000}
+#rightstats{position:fixed;right:12px;top:52%;transform:translateY(-50%);text-align:right;pointer-events:none;color:#eee;font-size:clamp(11px,1.6vw,16px);font-weight:800;text-shadow:0 2px 5px #000;line-height:1.45}
+#quick{position:fixed;left:12px;top:42%;display:flex;flex-direction:column;gap:8px;pointer-events:none;color:white;text-shadow:0 2px 6px #000;font-size:30px;font-weight:900}
+#quick span{background:#05050599;border:1px solid #ffffff55;border-radius:5px;width:42px;height:38px;display:grid;place-items:center}
+#leader h3{margin:0 0 7px;font-size:12px;letter-spacing:1px;color:#9bb1d5}
+#leader ol{padding-left:22px;margin:0;font-size:12px;line-height:1.8;color:#dce8ff}
+#hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;color:#a9bad7;background:#101a2dcc;border:1px solid #ffffff20;border-radius:20px;padding:8px 14px;white-space:nowrap;pointer-events:none}
+#start{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#17294aee,#080d1bf5 65%);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(420px,100%);background:#101a2bf2;border:1px solid #ffffff22;border-radius:24px;padding:28px;text-align:center;box-shadow:0 25px 90px #0009}
+.logo{font-size:36px;font-weight:1000;letter-spacing:2px;background:linear-gradient(90deg,#5de4ff,#9b8cff,#ff70b7);color:transparent;background-clip:text}
+.card p{color:#a9bad7;font-size:14px;line-height:1.55}
+input{width:100%;border:1px solid #ffffff24;border-radius:12px;background:#080f1f;color:white;padding:13px;font-size:15px;margin:10px 0 12px;outline:none}
+button{border:0;border-radius:12px;background:linear-gradient(100deg,#29c9e8,#8275ff);color:#07111f;font-weight:900;font-size:15px;padding:14px 18px;width:100%;cursor:pointer}
+.note{font-size:11px!important;color:#7187aa!important;margin-top:14px}
+#touchpad{display:none;position:fixed;left:22px;bottom:34px;width:112px;height:112px;border-radius:50%;border:1px solid #ffffff30;background:#ffffff0d;touch-action:none}
+#stick{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#73dfff99;border:1px solid #c8f7ff;box-shadow:0 0 25px #4ddcff66}
+#boost{display:none;position:fixed;right:24px;bottom:48px;width:74px;height:74px;border-radius:50%;background:#ff7aaf33;border:1px solid #ff9dc4aa;color:#fff;font-weight:800;font-size:11px;align-items:center;justify-content:center}#split,#eject{display:none;position:fixed;right:22px;width:64px;height:48px;padding:8px;font-size:10px;background:#293d63;color:#fff;border:1px solid #ffffff55}#split{bottom:132px}#eject{bottom:188px}
+@media(pointer:coarse){#touchpad,#boost,#split,#eject{display:flex}#hint{bottom:160px;font-size:10px}#battle{top:62px}#economy{top:12px}#rightstats{top:47%;right:8px;font-size:10px}#quick{left:8px;top:39%}#quick span{width:34px;height:32px;font-size:24px}#leader{top:auto;bottom:12px;right:8px;width:135px;padding:6px}#leader ol{font-size:10px}#hud .panel:nth-child(2),#hud .panel:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="panel"><div class="brand">LİAGARZ</div><div class="sub">HÜCRE ARENASI</div></div>
+ <div class="panel stat">KÜTLE<b id="mass">10</b></div>
+ <div class="panel stat">EN İYİ SKOR<b id="best">10</b></div>
+</div>
+<div id="battle"><strong>EKİP-1 [02:15]</strong><span>EKİP SAVAŞLARI</span><div>EKİP-1 KAZANAN · LİAGARZ ARENASI</div></div>
+<div id="economy">🪙 Gold <b>0</b><br>Ödül <b>0</b></div>
+<div id="quick"><span>☰</span><span>⊕</span><span>⊖</span><span>🪙</span></div>
+<div id="rightstats">Ping: --<br>FPS: 60<br>Parça boyutu: <b id="massSide">10</b><br>Parça sayısı: 1<br>Diken: 0<br>Oyuncu sayısı: <b id="playersSide">1</b><br>İzleyici sayısı: 0</div>
+<div id="leader" class="panel"><h3>★ LİDERLER</h3><ol id="scores"></ol></div>
+<div id="hint">WASD / OK TUŞLARI ile hareket et · Küçük hücreleri ye</div>
+<div id="touchpad"><div id="stick"></div></div><button id="boost">HIZLAN</button><button id="split">BÖLÜN</button><button id="eject">YEM AT</button>
+<div id="start"><div class="card">
+ <div class="logo">LİAGARZ</div><p>Ne kadar çok yersen, o kadar büyürsün. Arenanın en büyük hücresi olmaya hazır mısın?</p>
+ <input id="nickname" maxlength="14" placeholder="Oyuncu adın" value="Oyuncu">
+ <div class="mode active"><strong>🤖 Botlarla antrenman</strong><small>Tek başına arenaya gir, botlara karşı büyü</small></div>
+ <div class="mode active"><strong>🌐 Herkese açık online arena</strong><small>İnternetteki oyuncularla aynı arenaya bağlan</small></div>
+ <div class="roombox">
+  <h3>🌐 ARKADAŞ ODASI</h3>
+  <div class="roomactions"><button type="button" id="createRoom">ODA OLUŞTUR</button><button type="button" class="secondary" id="joinRoom">KODA KATIL</button></div>
+  <input id="roomInput" maxlength="6" placeholder="6 haneli oda kodu" style="margin:9px 0 0;text-transform:uppercase;letter-spacing:3px;text-align:center">
+  <div id="roomStatus" class="roomstatus">Online sunucu adresi: Bu sunucuyu yayınladıktan sonra herkes bağlanabilir.</div>
+  <div id="roomCode" class="roomcode" style="display:none"></div>
+  <button type="button" id="copyInvite" class="secondary" style="display:none;background:#263652;color:#e8f2ff;font-size:12px;padding:10px">DAVET LİNKİNİ KOPYALA</button>
+ </div>
+ <div class="menurow"><select id="skin" aria-label="Hücre rengi"><option value="#55ddff">Neon mavi</option><option value="#ff6da8">Pembe</option><option value="#a78bfa">Mor</option><option value="#72e0a4">Yeşil</option><option value="#ffc46b">Altın</option></select><select id="botcount" aria-label="Bot sayısı"><option value="12">12 bot</option><option value="24" selected>24 bot</option><option value="36">36 bot</option></select></div>
+ <button id="onlinePlay" style="margin-bottom:8px">🌍 ONLINE OYNA</button><button id="play">BOTLARLA ANTRENMAN</button>
+ <p class="note">Mobil: sol joystick ile hareket · HIZLAN, BÖLÜN ve YEM AT düğmeleriyle oyna. Bilgisayar: WASD/oklar, Space ile bölün.</p>
+ </div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr,active=false,player,playerCells=[],bots=[],foods=[],remotePlayers=new Map(),camera={x:0,y:0},keys={},pointer={x:0,y:0},boost=false,best=10,last=0,onlineSocket=null,online=false,netTick=0;
+const WORLD=2600, COLORS=['#48d9f5','#ff6da8','#a78bfa','#72e0a4','#ffc46b','#ff7d68','#73a5ff'];
+const rand=(a,b)=>a+Math.random()*(b-a), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function cell(x,y,r,name,color,isPlayer=false){return{x,y,r,name,color,isPlayer,vx:0,vy:0,ai:rand(0,6.28),think:0}}
+function spawnFood(){foods.push({x:rand(30,WORLD-30),y:rand(30,WORLD-30),r:rand(3,6),color:COLORS[Math.floor(Math.random()*COLORS.length)]})}
+function start(){const name=(document.getElementById('nickname').value.trim()||'Oyuncu').slice(0,14);player=cell(WORLD/2,WORLD/2,17,name,document.getElementById('skin').value,true);playerCells=[player];bots=[];foods=[];const botCount=Number(document.getElementById('botcount').value);for(let i=0;i<botCount;i++){let b=cell(rand(100,WORLD-100),rand(100,WORLD-100),rand(13,37),['Nova','Piko','Luna','Mavi','Zed','Mira','Atlas','Kivi'][i%8],COLORS[i%COLORS.length]);b.ai=rand(0,Math.PI*2);bots.push(b)}for(let i=0;i<440;i++)spawnFood();active=true;document.getElementById('start').style.display='none';best=10;last=performance.now();requestAnimationFrame(loop)}
+document.getElementById('play').onclick=()=>{disconnectOnline();start()};
+function onlineAddress(){return (location.protocol==='https:'?'wss://':'ws://')+location.host;}
+function connectOnline(mode, room){
+ if(!('WebSocket' in window)){roomStatus.textContent='Tarayıcın WebSocket bağlantısını desteklemiyor.';return}
+ if(onlineSocket)onlineSocket.close();
+ roomStatus.textContent='Sunucuya bağlanılıyor…';
+ const ws=new WebSocket(onlineAddress());onlineSocket=ws;
+ ws.onopen=()=>ws.send(JSON.stringify({type:'join',mode,room,name:(document.getElementById('nickname').value.trim()||'Oyuncu').slice(0,14),color:document.getElementById('skin').value}));
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.type==='joined'){online=true;remotePlayers.clear();for(const q of m.players||[])if(q.id!==m.id)remotePlayers.set(q.id,cell(q.x,q.y,q.r,q.name,q.color));roomStatus.textContent=(mode==='public'?'Herkese açık arenaya bağlandın! ':'Arkadaş odasına bağlandın! ')+'Oda: '+m.room;startOnlineGame();}
+  if(m.type==='player-joined'){const q=m.player;remotePlayers.set(q.id,cell(q.x,q.y,q.r,q.name,q.color))}
+  if(m.type==='state'){const q=m.player;let c=remotePlayers.get(q.id);if(!c){c=cell(q.x,q.y,q.r,q.name,q.color);remotePlayers.set(q.id,c)}Object.assign(c,{x:q.x,y:q.y,r:q.r,name:q.name,color:q.color})}
+  if(m.type==='player-left')remotePlayers.delete(m.id);
+  if(m.type==='error'){roomStatus.textContent=m.message;ws.close()}
+ };
+ ws.onerror=()=>{roomStatus.textContent='Sunucuya bağlanılamadı. Sunucunun çalıştığını ve internete açık olduğunu kontrol et.'};
+ ws.onclose=()=>{if(online){online=false;roomStatus.textContent='Sunucu bağlantısı kesildi.'} };
+}
+function startOnlineGame(){const name=(document.getElementById('nickname').value.trim()||'Oyuncu').slice(0,14);player=cell(rand(250,WORLD-250),rand(250,WORLD-250),17,name,document.getElementById('skin').value,true);playerCells=[player];bots=[];foods=[];for(let i=0;i<440;i++)spawnFood();active=true;best=10;document.getElementById('start').style.display='none';last=performance.now();requestAnimationFrame(loop)}
+function disconnectOnline(){online=false;remotePlayers.clear();if(onlineSocket){onlineSocket.close();onlineSocket=null}}
+document.getElementById('onlinePlay').onclick=()=>connectOnline('public','');
+let currentRoom='';
+const roomStatus=document.getElementById('roomStatus'),roomCode=document.getElementById('roomCode'),copyInvite=document.getElementById('copyInvite');
+function makeRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out}
+document.getElementById('createRoom').onclick=()=>{currentRoom=makeRoomCode();roomCode.textContent=currentRoom;roomCode.style.display='block';copyInvite.style.display='block';document.getElementById('roomInput').value=currentRoom;connectOnline('room',currentRoom)};
+document.getElementById('joinRoom').onclick=()=>{const code=document.getElementById('roomInput').value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){roomStatus.textContent='Lütfen 6 karakterli geçerli bir oda kodu gir.';return}currentRoom=code;roomCode.textContent=code;roomCode.style.display='block';copyInvite.style.display='none';connectOnline('room',code)};
+copyInvite.onclick=async()=>{const url=location.href.split('#')[0]+'#oda='+currentRoom;try{await navigator.clipboard.writeText('LİAGARZ oda kodum: '+currentRoom+'\nOyun: '+url);roomStatus.textContent='Davet metni kopyalandı. Not: Bu bağlantı şu an gerçek bir online oturum oluşturmaz.'}catch(e){roomStatus.textContent='Oda kodun: '+currentRoom+' — kodu arkadaşına elle gönderebilirsin. Online sunucu henüz bağlı değil.'}};
+const hashRoom=location.hash.match(/oda=([A-HJ-NP-Z2-9]{6})/i);if(hashRoom){document.getElementById('roomInput').value=hashRoom[1].toUpperCase();roomStatus.textContent='Davet kodu algılandı. KODA KATIL düğmesine bas.'}
+function moveInput(){let x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),y=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);x+=pointer.x;y+=pointer.y;let l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y}}
+addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key]=false);
+const pad=document.getElementById('touchpad'),stick=document.getElementById('stick');let padId=null;
+function padMove(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=35,s=Math.min(1,m/(l||1));pointer={x:dx/(l||1)*s,y:dy/(l||1)*s};stick.style.transform=`translate(${pointer.x*35}px,${pointer.y*35}px)`}
+pad.addEventListener('pointerdown',e=>{padId=e.pointerId;pad.setPointerCapture(padId);padMove(e)});
+pad.addEventListener('pointermove',e=>{if(e.pointerId===padId)padMove(e)});
+function resetPad(){padId=null;pointer={x:0,y:0};stick.style.transform='translate(0,0)'}
+pad.addEventListener('pointerup',resetPad);pad.addEventListener('pointercancel',resetPad);
+const boostBtn=document.getElementById('boost');boostBtn.addEventListener('pointerdown',e=>{boost=true;e.preventDefault()});['pointerup','pointercancel','pointerleave'].forEach(ev=>boostBtn.addEventListener(ev,()=>boost=false));
+function splitPlayer(){if(!active)return;const source=playerCells.filter(c=>c.r>=25&&playerCells.length<16).sort((a,b)=>b.r-a.r)[0];if(!source)return;const a=Math.sqrt(source.r*source.r/2);source.r=a;const angle=Math.atan2(pointer.y||1,pointer.x||0);const piece=cell(source.x+Math.cos(angle)*a*2,source.y+Math.sin(angle)*a*2,a,source.name,source.color,true);piece.vx=Math.cos(angle)*12;piece.vy=Math.sin(angle)*12;piece.mergeAt=performance.now()+8000;playerCells.push(piece);player=playerCells[0]}
+document.getElementById('split').addEventListener('pointerdown',e=>{e.preventDefault();splitPlayer()});addEventListener('keydown',e=>{if(e.code==='Space'&&active){e.preventDefault();splitPlayer()}});
+function ejectFood(){if(!active)return;const source=playerCells.filter(c=>c.r>22).sort((a,b)=>b.r-a.r)[0];if(!source)return;const angle=Math.atan2(pointer.y||1,pointer.x||0);source.r=Math.sqrt(source.r*source.r-18);foods.push({x:source.x+Math.cos(angle)*(source.r+14),y:source.y+Math.sin(angle)*(source.r+14),r:7,color:source.color,vx:Math.cos(angle)*8,vy:Math.sin(angle)*8});}
+document.getElementById('eject').addEventListener('pointerdown',e=>{e.preventDefault();ejectFood()});
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&active){pointer={x:(e.clientX-W/2)/Math.max(W,H)*2,y:(e.clientY-H/2)/Math.max(W,H)*2};let l=Math.hypot(pointer.x,pointer.y);if(l>1){pointer.x/=l;pointer.y/=l}}});
+canvas.addEventListener('pointerleave',()=>{if(!padId)pointer={x:0,y:0}});
+function update(dt){
+ const input=moveInput();
+ for(const c of playerCells){const speed=Math.max(1.25,4.2/Math.pow(c.r/18,.36))*(boost?.72:1);c.x=Math.max(c.r,Math.min(WORLD-c.r,c.x+input.x*speed*dt+(c.vx||0)*dt));c.y=Math.max(c.r,Math.min(WORLD-c.r,c.y+input.y*speed*dt+(c.vy||0)*dt));c.vx=(c.vx||0)*Math.pow(.88,dt);c.vy=(c.vy||0)*Math.pow(.88,dt)}
+ player=playerCells.slice().sort((a,b)=>b.r-a.r)[0]||player;
+ for(const b of bots){b.think-=dt;if(b.think<=0){b.think=rand(.25,.8);let target=null,nearest=1e9;
+   for(const f of foods){let d=dist(b,f);if(d<nearest){nearest=d;target=f}}
+   let threat=null,td=1e9;for(const c of [player,...bots])if(c!==b&&c.r>b.r*1.18){let d=dist(b,c);if(d<td&&d<360){td=d;threat=c}}
+   if(threat){b.ai=Math.atan2(b.y-threat.y,b.x-threat.x)}else if(target&&nearest<300)b.ai=Math.atan2(target.y-b.y,target.x-b.x);else b.ai+=rand(-1.4,1.4);
+  }
+  const s=Math.max(.8,3.1/Math.pow(b.r/18,.3));b.x=Math.max(b.r,Math.min(WORLD-b.r,b.x+Math.cos(b.ai)*s*dt));b.y=Math.max(b.r,Math.min(WORLD-b.r,b.y+Math.sin(b.ai)*s*dt));
+ }
+ for(let i=foods.length-1;i>=0;i--){const f=foods[i];let eaten=false;for(const c of [...playerCells,...bots])if(dist(c,f)<c.r+f.r){c.r=Math.sqrt(c.r*c.r+f.r*f.r*.48);foods.splice(i,1);eaten=true;break}}
+ for(const b of [...bots]){let eaten=false;for(const c of playerCells){if(b.r<c.r*.88&&dist(c,b)<c.r-b.r*.25){c.r=Math.sqrt(c.r*c.r+b.r*b.r*.55);bots.splice(bots.indexOf(b),1);eaten=true;break}}if(eaten)continue;for(let i=playerCells.length-1;i>=0;i--){const c=playerCells[i];if(c.r<b.r*.88&&dist(c,b)<b.r-c.r*.25){playerCells.splice(i,1)}}}
+ for(let i=playerCells.length-1;i>=0;i--){for(let j=i-1;j>=0;j--){const a=playerCells[i],b=playerCells[j];if(performance.now()>(a.mergeAt||0)&&dist(a,b)<a.r+b.r){b.r=Math.sqrt(a.r*a.r+b.r*b.r);playerCells.splice(i,1);break}}}
+ if(!playerCells.length){active=false;document.getElementById('start').style.display='flex';document.querySelector('.card p').textContent='Bir rakip seni yedi! Tekrar dene ve arenanın zirvesine çık.';return}player=playerCells.slice().sort((a,b)=>b.r-a.r)[0];
+ while(foods.length<440)spawnFood();
+ if(!online&&bots.length<Number(document.getElementById('botcount').value))bots.push(cell(rand(100,WORLD-100),rand(100,WORLD-100),rand(13,30),'Bot',COLORS[Math.floor(Math.random()*COLORS.length)]));
+ if(online&&onlineSocket&&onlineSocket.readyState===WebSocket.OPEN&&++netTick%3===0)onlineSocket.send(JSON.stringify({type:'state',state:{x:player.x,y:player.y,r:player.r,name:player.name}}));
+ const totalMass=Math.round(Math.sqrt(playerCells.reduce((sum,c)=>sum+c.r*c.r,0)));best=Math.max(best,totalMass);document.getElementById('mass').textContent=totalMass;document.getElementById('best').textContent=best;document.getElementById('massSide').textContent=totalMass;document.getElementById('playersSide').textContent=(online?remotePlayers.size: bots.length)+1;
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);camera.x=player.x-W/2;camera.y=player.y-H/2;
+ ctx.fillStyle='#101010';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(-camera.x,-camera.y);
+ ctx.strokeStyle='#ffffff12';ctx.lineWidth=1;for(let x=0;x<=WORLD;x+=55){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WORLD);ctx.stroke()}for(let y=0;y<=WORLD;y+=55){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WORLD,y);ctx.stroke()}
+ ctx.strokeStyle='#6e8fbd55';ctx.lineWidth=8;ctx.strokeRect(0,0,WORLD,WORLD);
+ for(const f of foods){ctx.beginPath();ctx.fillStyle=f.color;ctx.shadowColor=f.color;ctx.shadowBlur=9;ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;
+ const all=[...bots,...remotePlayers.values(),...playerCells].sort((a,b)=>a.r-b.r);
+ for(const c of all){ctx.beginPath();ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=c.isPlayer?25:12;ctx.arc(c.x,c.y,c.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=c.isPlayer?3:2;ctx.strokeStyle='#ffffffaa';ctx.stroke();
+ ctx.fillStyle='#071322';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`bold ${Math.max(9,Math.min(16,c.r*.43))}px system-ui`;ctx.fillText(c.name,c.x,c.y);if(c.r>28){ctx.font='10px system-ui';ctx.fillStyle='#ffffffcc';ctx.fillText(Math.round(c.r),c.x,c.y+c.r*.42)}}
+ ctx.restore();
+ const ranks=[...bots,...remotePlayers.values(),...playerCells].sort((a,b)=>b.r-a.r).slice(0,5);document.getElementById('scores').innerHTML=ranks.map(c=>`<li>${c.name}${c.isPlayer?' (Sen)':''} — ${Math.round(c.r)}</li>`).join('');
+}
+function loop(t){if(!active)return;let dt=Math.min((t-last)/16.67,2);last=t;update(dt);draw();if(active)requestAnimationFrame(loop)}
+})();
+</script>
+</body></html>
